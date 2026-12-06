@@ -62,7 +62,7 @@
 
 \- \[x] Vercel Live Link - Customers open on phones
 
-\- \[ ] Admin Dashboard - Today Sales, Profit, Low Stock, Expiring Soon, Top Products
+\- \[x] Admin Dashboard - Today Sales, Profit, Low Stock, Expiring Soon, Top Products
 
 \- \[ ] Product Edit / Delete with Admin approval + Audit
 
