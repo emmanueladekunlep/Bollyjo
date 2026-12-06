@@ -60,7 +60,7 @@
 
 \- \[x] Cloudinary Free Storage - Product Photos (No Firebase Storage, No Card)
 
-\- \[ ] Vercel Live Link - Customers open on phones
+\- \[x] Vercel Live Link - Customers open on phones
 
 \- \[ ] Admin Dashboard - Today Sales, Profit, Low Stock, Expiring Soon, Top Products
 
