@@ -2,4 +2,6 @@ node_modules
 dist
 .env
 .env.local
-.DS_Store*.bak 
+.DS_Store
+*.bak
+**/*.bak
