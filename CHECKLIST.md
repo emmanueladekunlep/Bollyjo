@@ -72,7 +72,7 @@
 
 \- \[x] Product Variations already done - Sizes
 
-\- \[ ] Low Stock Alert - In-App + WhatsApp
+\- \[x] Low Stock Alert - In-App + WhatsApp
 
 \- \[ ] Out of Stock Auto-hide + Notify Me
 
