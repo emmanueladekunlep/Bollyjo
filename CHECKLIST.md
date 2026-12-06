@@ -74,7 +74,7 @@
 
 \- \[x] Low Stock Alert - In-App + WhatsApp
 
-\- \[ ] Out of Stock Auto-hide + Notify Me
+\- \[x] Out of Stock Auto-hide + Notify Me
 
 \- \[ ] Order Status - New / Confirmed / Preparing / Delivered / Picked Up / Cancelled
 
