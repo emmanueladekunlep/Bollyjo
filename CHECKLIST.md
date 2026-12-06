@@ -70,7 +70,7 @@
 
 \## PHASE 3 - Ecommerce Complete
 
-\- \[ ] Product Variations already done - Sizes
+\- \[x] Product Variations already done - Sizes
 
 \- \[ ] Low Stock Alert - In-App + WhatsApp
 
