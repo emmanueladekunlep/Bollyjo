@@ -64,7 +64,7 @@
 
 \- \[x] Admin Dashboard - Today Sales, Profit, Low Stock, Expiring Soon, Top Products
 
-\- \[ ] Product Edit / Delete with Admin approval + Audit
+\- \[x] Product Edit / Delete with Admin approval + Audit
 
 
 
