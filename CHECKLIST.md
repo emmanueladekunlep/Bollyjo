@@ -112,7 +112,7 @@
 
 \- \[x] About / Contact / Return / Delivery Policy pages
 
-\- \[ ] Share Product
+\- \[x] Share Product
 
 \- \[ ] SEO - Google finds BollyJo Jocky Bee Ikorodu
 
