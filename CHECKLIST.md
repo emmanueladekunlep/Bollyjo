@@ -106,7 +106,7 @@
 
 \- \[x] Staff Sales Report - Who sold how much
 
-\- \[ ] Backup / Export - Excel / PDF
+\- \[x] Backup / Export - Excel / PDF
 
 \- \[ ] New Order Notification - Instant for Admin/Staff
 
