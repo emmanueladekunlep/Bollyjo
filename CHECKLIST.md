@@ -104,7 +104,7 @@
 
 \- \[x] Staff Shift / Attendance
 
-\- \[ ] Staff Sales Report - Who sold how much
+\- \[x] Staff Sales Report - Who sold how much
 
 \- \[ ] Backup / Export - Excel / PDF
 
