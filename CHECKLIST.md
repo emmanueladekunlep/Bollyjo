@@ -82,7 +82,7 @@
 
 \- \[x] Delivery Areas + Fee per Area - Admin sets, Customer picks
 
-\- \[ ] Customer Accounts - Past Orders, Reorder 1-tap
+\- \[x] Customer Accounts - Past Orders, Reorder 1-tap
 
 \- \[ ] Wishlist / Favourites
 
