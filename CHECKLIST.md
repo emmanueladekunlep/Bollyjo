@@ -76,7 +76,7 @@
 
 \- \[x] Out of Stock Auto-hide + Notify Me
 
-\- \[ ] Order Status - New / Confirmed / Preparing / Delivered / Picked Up / Cancelled
+\- \[x] Order Status - New / Confirmed / Preparing / Delivered / Picked Up / Cancelled
 
 \- \[ ] Track Order by Phone / Order ID
 
