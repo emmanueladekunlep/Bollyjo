@@ -96,7 +96,7 @@
 
 \- \[x] Bank Transfer Proof Upload
 
-\- \[ ] Receipt PDF - Download
+\- \[x] Receipt PDF - Download
 
 
 
