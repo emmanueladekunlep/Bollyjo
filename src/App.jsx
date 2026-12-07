@@ -57,7 +57,7 @@ export default function App(){
  const [newCat,setNewCat]=useState('');const [catFilter,setCatFilter]=useState('All');const [selVar,setSelVar]=useState({})
  const [loginForm,setLoginForm]=useState({user:'',pass:''});const [signupForm,setSignupForm]=useState({name:'',user:'',pass:''});const [showSignup,setShowSignup]=useState(false)
  const videoRef=useRef(null);const streamRef=useRef(null);const fileRef=useRef(null)
- useEffect(()=>{localStorage.setItem('bj_products',JSON.stringify(products))},[products]);useEffect(()=>{localStorage.setItem('bj_staff',JSON.stringify(staff))},[staff]);useEffect(()=>{localStorage.setItem('bj_cats',JSON.stringify(categories))},[categories]);useEffect(()=>{localStorage.setItem('bj_audit',JSON.stringify(audit))},[audit]);useEffect(()=>{localStorage.setItem('bj_sales',JSON.stringify(sales))},[sales])
+ useEffect(()=>{localStorage.setItem('bj_products',JSON.stringify(products))},[products]);useEffect(()=>{localStorage.setItem('bj_staff',JSON.stringify((staff||[]).map(s=>{ const {pass:_,...rest}=s; return rest; })))},[staff]);useEffect(()=>{localStorage.setItem('bj_cats',JSON.stringify(categories))},[categories]);useEffect(()=>{localStorage.setItem('bj_audit',JSON.stringify(audit))},[audit]);useEffect(()=>{localStorage.setItem('bj_sales',JSON.stringify(sales))},[sales])
  const [cloudLoaded,setCloudLoaded]=useState(false)
  useEffect(()=>{ (async()=>{
    const p = await loadFromFirestore('products')
