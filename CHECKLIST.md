@@ -78,7 +78,7 @@
 
 \- \[x] Order Status - New / Confirmed / Preparing / Delivered / Picked Up / Cancelled
 
-\- \[ ] Track Order by Phone / Order ID
+\- \[x] Track Order by Phone / Order ID
 
 \- \[ ] Delivery Areas + Fee per Area - Admin sets, Customer picks
 
