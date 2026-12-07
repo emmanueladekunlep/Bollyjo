@@ -73,7 +73,7 @@ export default function App(){
    setCloudLoaded(true)
  })() },[])
  useEffect(()=>{ if(cloudLoaded) saveToFirestore('products', products, 'id') },[products, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded) saveToFirestore('staff', staff, 'user') },[staff, cloudLoaded])
+ useEffect(()=>{ if(cloudLoaded) saveToFirestore('staff', (staff||[]).map(s=>{ const {pass:_,...rest}=s; return rest; }), 'user') },[staff, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded && categories.length) saveToFirestore('categories', categories.map((cat,i)=>({id:'cat-'+i, name:cat})), 'id') },[categories, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded && audit.length) saveToFirestore('audit', audit.map((a,i)=>({id:'audit-'+Date.now()+'-'+i, ...a})), 'id') },[audit, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded) saveToFirestore('sales', sales, 'id') },[sales, cloudLoaded])
