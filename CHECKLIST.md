@@ -84,7 +84,7 @@
 
 \- \[x] Customer Accounts - Past Orders, Reorder 1-tap
 
-\- \[ ] Wishlist / Favourites
+\- \[x] Wishlist / Favourites
 
 \- \[ ] Reviews / Ratings
 
