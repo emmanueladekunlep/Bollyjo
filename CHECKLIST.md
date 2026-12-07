@@ -120,7 +120,7 @@
 
 \- \[x] Two-Step for Admin Cash / Price change
 
-\- \[ ] Daily Closing Report - Auto summary
+\- \[x] Daily Closing Report - Auto summary
 
 
 
