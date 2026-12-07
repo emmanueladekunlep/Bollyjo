@@ -80,7 +80,7 @@
 
 \- \[x] Track Order by Phone / Order ID
 
-\- \[ ] Delivery Areas + Fee per Area - Admin sets, Customer picks
+\- \[x] Delivery Areas + Fee per Area - Admin sets, Customer picks
 
 \- \[ ] Customer Accounts - Past Orders, Reorder 1-tap
 
