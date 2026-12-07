@@ -94,7 +94,7 @@
 
 \- \[ ] Real Paystack Checkout + Verify
 
-\- \[ ] Bank Transfer Proof Upload
+\- \[x] Bank Transfer Proof Upload
 
 \- \[ ] Receipt PDF - Download
 
