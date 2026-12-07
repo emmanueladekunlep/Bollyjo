@@ -88,7 +88,7 @@
 
 \- \[x] Reviews / Ratings
 
-\- \[ ] Promo / Discount / Coupon - Expiring 7 days auto-promo
+\- \[x] Promo / Discount / Coupon - Expiring 7 days auto-promo
 
 \- \[ ] Customer Scan Barcode to Reorder
 
