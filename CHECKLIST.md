@@ -102,7 +102,7 @@
 
 \## PHASE 4 - Staff / Reports / Trust
 
-\- \[ ] Staff Shift / Attendance
+\- \[x] Staff Shift / Attendance
 
 \- \[ ] Staff Sales Report - Who sold how much
 
