@@ -118,7 +118,7 @@
 
 \- \[x] PWA - Add to Home Screen, Offline Shop view
 
-\- \[ ] Two-Step for Admin Cash / Price change
+\- \[x] Two-Step for Admin Cash / Price change
 
 \- \[ ] Daily Closing Report - Auto summary
 
