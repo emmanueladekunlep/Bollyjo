@@ -116,7 +116,7 @@
 
 \- \[x] SEO - Google finds BollyJo Jocky Bee Ikorodu
 
-\- \[ ] PWA - Add to Home Screen, Offline Shop view
+\- \[x] PWA - Add to Home Screen, Offline Shop view
 
 \- \[ ] Two-Step for Admin Cash / Price change
 
