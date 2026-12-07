@@ -86,7 +86,7 @@
 
 \- \[x] Wishlist / Favourites
 
-\- \[ ] Reviews / Ratings
+\- \[x] Reviews / Ratings
 
 \- \[ ] Promo / Discount / Coupon - Expiring 7 days auto-promo
 
