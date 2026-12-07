@@ -108,7 +108,7 @@
 
 \- \[x] Backup / Export - Excel / PDF
 
-\- \[ ] New Order Notification - Instant for Admin/Staff
+\- \[x] New Order Notification - Instant for Admin/Staff
 
 \- \[ ] About / Contact / Return / Delivery Policy pages
 
