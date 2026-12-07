@@ -114,7 +114,7 @@
 
 \- \[x] Share Product
 
-\- \[ ] SEO - Google finds BollyJo Jocky Bee Ikorodu
+\- \[x] SEO - Google finds BollyJo Jocky Bee Ikorodu
 
 \- \[ ] PWA - Add to Home Screen, Offline Shop view
 
