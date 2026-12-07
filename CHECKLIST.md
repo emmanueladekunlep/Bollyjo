@@ -90,7 +90,7 @@
 
 \- \[x] Promo / Discount / Coupon - Expiring 7 days auto-promo
 
-\- \[ ] Customer Scan Barcode to Reorder
+\- \[x] Customer Scan Barcode to Reorder
 
 \- \[ ] Real Paystack Checkout + Verify
 
