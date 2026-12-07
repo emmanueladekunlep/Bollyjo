@@ -110,7 +110,7 @@
 
 \- \[x] New Order Notification - Instant for Admin/Staff
 
-\- \[ ] About / Contact / Return / Delivery Policy pages
+\- \[x] About / Contact / Return / Delivery Policy pages
 
 \- \[ ] Share Product
 
