@@ -86,7 +86,6 @@ export default function App(){
  const videoRef=useRef(null);const streamRef=useRef(null);const fileRef=useRef(null)
  useEffect(()=>{localStorage.setItem('bj_products',JSON.stringify(products))},[products]);useEffect(()=>{localStorage.setItem('bj_staff',JSON.stringify((staff||[]).map(s=>staffToSave(s))))},[staff]);useEffect(()=>{localStorage.setItem('bj_cats',JSON.stringify(categories))},[categories]);useEffect(()=>{localStorage.setItem('bj_audit',JSON.stringify(audit))},[audit]);useEffect(()=>{localStorage.setItem('bj_sales',JSON.stringify(sales))},[sales])
  const [cloudLoaded,setCloudLoaded]=useState(false)
-const [cloudLoaded,setCloudLoaded]=useState(false)
   // Auto-refresh every 10s so other phone sees new products fast
   useEffect(()=>{ if(!cloudLoaded) return; const iv=setInterval(async()=>{ try{ const p2=await loadFromFirestore('products'); if(p2!==null){ const clean=p2.filter(x=>x && x.id!==undefined && x.name!=='_init'); setProducts(prev=>{ if(JSON.stringify(prev)===JSON.stringify(clean)) return prev; return clean; }); } }catch(e){} },10000); return ()=>clearInterval(iv); },[cloudLoaded]);
  useEffect(()=>{ (async()=>{
