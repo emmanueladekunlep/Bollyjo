@@ -1,17 +1,40 @@
 import {useState,useEffect,useRef} from 'react'
 import { db } from './firebase.js'
 import { collection, getDocs, setDoc, doc, deleteDoc } from 'firebase/firestore'
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
-const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
+const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'pwrdtar6'
+const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'bollyjo-products'
+async function convertToJpg(file){
+  return new Promise((resolve)=>{
+    if(!file.type || file.type==='image/jpeg') return resolve(file);
+    const reader=new FileReader();
+    reader.onload=(e)=>{
+      const img=new Image();
+      img.onload=()=>{
+        const MAX=1200;let w=img.width,h=img.height;
+        if(w>MAX){h=Math.round(h*MAX/w);w=MAX}
+        if(h>MAX){w=Math.round(w*MAX/h);h=MAX}
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        c.toBlob((blob)=>{resolve(new File([blob], file.name.replace(/\.[^.]+$/,'')+'.jpg', {type:'image/jpeg'}))},'image/jpeg',0.85);
+      };
+      img.onerror=()=>resolve(file);
+      img.src=e.target.result;
+    };
+    reader.onerror=()=>resolve(file);
+    reader.readAsDataURL(file);
+  });
+}
 async function uploadToCloudinary(file){
   if(!file) return ''
+  if(!CLOUD_NAME || !UPLOAD_PRESET) throw new Error('Cloudinary not configured - missing cloud name / preset');
+  const jpgFile = await convertToJpg(file);
   const fd = new FormData()
-  fd.append('file', file)
+  fd.append('file', jpgFile)
   fd.append('upload_preset', UPLOAD_PRESET)
   fd.append('folder', 'bollyjo-products')
   const r = await fetch('https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/image/upload', { method: 'POST', body: fd })
-  const j = await r.json()
-  if(!j.secure_url) throw new Error('Cloudinary upload failed')
+  const j = await r.json().catch(()=>({}));
+  if(!j.secure_url) throw new Error(j.error ? j.error.message : 'Cloudinary upload failed - check preset is Unsigned');
   return j.secure_url
 }
 async function saveToFirestore(col, items, idKey){
@@ -45,6 +68,9 @@ function expiryInfo(d){
 }
 function normalizeBarcode(code){let c=String(code||'').replace(/\D/g,'');while(c.length>13&&c.startsWith('0'))c=c.slice(1);if(c.length===14&&c.startsWith('0'))c=c.slice(1);return c}
 const DEFAULT_PERMS={canSell:true,canAddProduct:false,canEditStock:false,canEditPrice:false,canViewCash:false,canViewAudit:false}
+function hashPass(p){let h=5381;const s=String(p||'')+'bollyjo-salt';for(let i=0;i<s.length;i++){h=((h*33)^s.charCodeAt(i))>>>0}return 'h'+h.toString(36)}
+function normalizePhone(ph){let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('234')&&d.length===13)d='0'+d.slice(3);if(d.length===10&&!d.startsWith('0'))d='0'+d;return d}
+function staffToSave(s){const c={...s};if(c.pass&&!c.passHash){c.passHash=hashPass(c.pass)}delete c.pass;if(!c.user&&c.phone)c.user=normalizePhone(c.phone);if(!c.phone&&c.user)c.phone=c.user;if(c.passHash===undefined&&c.pass===undefined){c.mustChangePassword=true}return c}
 export default function App(){
  const [products,setProducts]=useState([])
  const [staff,setStaff]=useState([])
@@ -57,7 +83,7 @@ export default function App(){
  const [newCat,setNewCat]=useState('');const [catFilter,setCatFilter]=useState('All');const [selVar,setSelVar]=useState({})
  const [loginForm,setLoginForm]=useState({user:'',pass:''});const [signupForm,setSignupForm]=useState({name:'',user:'',pass:''});const [showSignup,setShowSignup]=useState(false)
  const videoRef=useRef(null);const streamRef=useRef(null);const fileRef=useRef(null)
- useEffect(()=>{localStorage.setItem('bj_products',JSON.stringify(products))},[products]);useEffect(()=>{localStorage.setItem('bj_staff',JSON.stringify((staff||[]).map(s=>{ const {pass:_,...rest}=s; return rest; })))},[staff]);useEffect(()=>{localStorage.setItem('bj_cats',JSON.stringify(categories))},[categories]);useEffect(()=>{localStorage.setItem('bj_audit',JSON.stringify(audit))},[audit]);useEffect(()=>{localStorage.setItem('bj_sales',JSON.stringify(sales))},[sales])
+ useEffect(()=>{localStorage.setItem('bj_products',JSON.stringify(products))},[products]);useEffect(()=>{localStorage.setItem('bj_staff',JSON.stringify((staff||[]).map(s=>staffToSave(s))))},[staff]);useEffect(()=>{localStorage.setItem('bj_cats',JSON.stringify(categories))},[categories]);useEffect(()=>{localStorage.setItem('bj_audit',JSON.stringify(audit))},[audit]);useEffect(()=>{localStorage.setItem('bj_sales',JSON.stringify(sales))},[sales])
  const [cloudLoaded,setCloudLoaded]=useState(false)
  useEffect(()=>{ (async()=>{
    const p = await loadFromFirestore('products')
@@ -73,7 +99,7 @@ export default function App(){
    setCloudLoaded(true)
  })() },[])
  useEffect(()=>{ if(cloudLoaded) saveToFirestore('products', products, 'id') },[products, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded) saveToFirestore('staff', (staff||[]).map(s=>{ const {pass:_,...rest}=s; return rest; }), 'user') },[staff, cloudLoaded])
+ useEffect(()=>{ if(cloudLoaded) saveToFirestore('staff', (staff||[]).map(s=>staffToSave(s)), 'user') },[staff, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded && categories.length) saveToFirestore('categories', categories.map((cat,i)=>({id:'cat-'+i, name:cat})), 'id') },[categories, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded && audit.length) saveToFirestore('audit', audit.map((a,i)=>({id:'audit-'+Date.now()+'-'+i, ...a})), 'id') },[audit, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded) saveToFirestore('sales', sales, 'id') },[sales, cloudLoaded])
@@ -84,7 +110,7 @@ export default function App(){
  const total=cart.reduce((s,x)=>s+x.price*x.qty,0)
  const isAdmin=who&&who.role==='admin'
  const perms=who?who.perms:DEFAULT_PERMS
- const onImageFile=async(e)=>{const f=e.target.files[0];if(!f)return;try{alert('Uploading photo to Cloudinary - please wait...');const url=await uploadToCloudinary(f);setForm(ff=>({...ff,img:url}));alert('Photo uploaded - Cloudinary link saved')}catch(err){alert('Photo upload failed - try a smaller photo. Error: '+err.message)}}
+ const onImageFile=async(e)=>{const f=e.target.files[0];if(!f)return;try{alert('Uploading photo to Cloudinary - please wait...');const url=await uploadToCloudinary(f);setForm(ff=>({...ff,img:url}));alert('Photo uploaded - Cloudinary link saved')}catch(err){alert('Photo upload failed. Real reason: '+err.message)}}
  const updateVar=(i,k,val)=>setForm(f=>({...f,variants:f.variants.map((v,idx)=>idx===i?{...v,[k]:val}:v)}))
  const addProduct=()=>{if(!isAdmin&&!perms.canAddProduct)return alert('No permission - Manager Approval Required');if(!form.name)return alert('Enter Product Name');if(!form.variants[0].size||!form.variants[0].price)return alert('Add at least 1 Size + Price');if(!form.variants[0].barcode)return alert('Scan barcode for Size 1 - Do not type it');const p={id:Date.now(),name:form.name,cat:form.cat||'Uncategorised',img:form.img||'/logo.png',addedBy:who?who.name:'Admin',variants:form.variants.map(v=>({...v,barcode:normalizeBarcode(v.barcode),price:Number(v.price||0),cost:Number(v.cost||0),stock:Number(v.stock||0)}))};if(editId){ setProducts(ps=>ps.map(x=>x.id===editId?{...p,id:editId}:x)); log(`EDITED PRODUCT ${p.name} - By ${who?who.name:'Admin'}`); setEditId(null); alert('Saved: '+p.name); return; } setProducts(ps=>[...ps,p]);log(`ADDED PRODUCT ${p.name} - ${p.variants.length} SIZES - ${p.variants.map(v=>`${v.size}: ₦${v.price} Stock ${v.stock} Barcode ${v.barcode} Expiring Date ${fmtDate(v.expiry)}`).join(' | ')}`);setForm({name:'',cat:'',img:'',variants:[{size:'',barcode:'',price:'',cost:'',stock:'',expiry:''}]});alert('Product Added with Sizes - Now shows in Shop')}
  const startScan=(forWhat,variantIdx)=>{setScanMode({forWhat,variantIdx});setFirstScan('');setTimeout(async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});streamRef.current=s;if(videoRef.current){videoRef.current.srcObject=s;videoRef.current.play();scanLoop(forWhat,variantIdx,s)}}catch(e){alert('Camera blocked - Use External Scanner App below.');}},100)}
@@ -114,8 +140,8 @@ export default function App(){
    if(via==='whatsapp') window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank')
    else alert('Order saved! Manager will call to confirm. Order: '+orderId)
  }
- const doLogin=()=>{if(loginForm.user===ADMIN_USER&&loginForm.pass===ADMIN_PASS){setWho({name:'Manager',role:'admin',perms:{canSell:true,canAddProduct:true,canEditStock:true,canEditPrice:true,canViewCash:true,canViewAudit:true}});setMode('admin');return}const s=staff.find(x=>x.user===loginForm.user&&x.pass===loginForm.pass);if(!s)return alert('Wrong username / password or account not approved');if(!s.active)return alert('Account not approved yet - Manager Approval Required');setWho({name:s.name,user:s.user,role:'staff',perms:s.perms});setMode('pos')}
- const doSignup=()=>{if(!signupForm.name||!signupForm.user||!signupForm.pass)return alert('Fill Full Name + Staff Username + Staff Password');if(staff.find(x=>x.user===signupForm.user))return alert('Username already taken');const n={name:signupForm.name,user:signupForm.user,pass:signupForm.pass,active:false,perms:{...DEFAULT_PERMS}};setStaff(s=>[...s,n]);alert('Account created! Manager Approval Required.');setShowSignup(false);setSignupForm({name:'',user:'',pass:''})}
+ const doLogin=()=>{if(loginForm.user===ADMIN_USER&&loginForm.pass===ADMIN_PASS){setWho({name:'Manager',role:'admin',perms:{canSell:true,canAddProduct:true,canEditStock:true,canEditPrice:true,canViewCash:true,canViewAudit:true}});setMode('admin');return}const phoneUser=normalizePhone(loginForm.user);const s=staff.find(x=>normalizePhone(x.user||x.phone)===phoneUser);if(!s)return alert('Wrong phone number / password or account not approved');const ok = s.passHash ? (hashPass(loginForm.pass)===s.passHash) : (s.pass===loginForm.pass);if(!ok)return alert('Wrong phone number / password or account not approved');if(!s.active)return alert('Account not approved yet - Manager Approval Required');if(s.mustChangePassword){const np=prompt('First login - Create your new password (Manager phone = username: '+phoneUser+'):');if(!np||np.length<4)return alert('Password must be at least 4 characters - try login again');setStaff(prev=>prev.map(x=>normalizePhone(x.user||x.phone)===phoneUser?{...x,passHash:hashPass(np),pass:undefined,mustChangePassword:false}:x));alert('New password saved! Now login again with phone + new password.');return}setWho({name:s.name,user:s.user,phone:s.phone||phoneUser,role:'staff',perms:s.perms});setMode('pos')}
+ const doSignup=()=>{if(!signupForm.name||!signupForm.user||!signupForm.pass)return alert('Fill Full Name + Manager Phone Number + Staff Password');const phoneUser=normalizePhone(signupForm.user);if(phoneUser.length!==11)return alert('Enter valid 11-digit phone number - Example: 08032358894');if(staff.find(x=>normalizePhone(x.user||x.phone)===phoneUser))return alert('This phone number already has an account');const n={name:signupForm.name,user:phoneUser,phone:phoneUser,passHash:hashPass(signupForm.pass),mustChangePassword:true,active:false,perms:{...DEFAULT_PERMS}};setStaff(s=>[...s,n]);alert('Account created for phone '+phoneUser+'! Manager Approval Required. On first login she will be forced to set her own password.');setShowSignup(false);setSignupForm({name:'',user:'',pass:''})}
  const togglePerm=(user,key)=>{setStaff(s=>s.map(x=>x.user===user?{...x,perms:{...x.perms,[key]:!x.perms[key]}}:x));log(`PERMISSION CHANGE ${user}: ${key}`)}
  const expectedCash=sales.reduce((s,x)=>s+x.total,0);const shortage=actualCash===''?null:Number(actualCash)-expectedCash
  const todayStr = new Date().toLocaleDateString()
