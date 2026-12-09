@@ -5,3 +5,8 @@ dist
 .DS_Store
 *.bak
 **/*.bak
+*.bak 
+*.patchbak.* 
+*.v2bak.* 
+*.v2fixbak.* 
+*.v3bak.* 
