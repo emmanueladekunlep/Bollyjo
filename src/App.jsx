@@ -73,9 +73,9 @@ function hashPass(p){let h=5381;const s=String(p||'')+'bollyjo-salt';for(let i=0
 function normalizePhone(ph){let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('234')&&d.length===13)d='0'+d.slice(3);if(d.length===10&&!d.startsWith('0'))d='0'+d;return d}
 function staffToSave(s){const c={...s};if(c.pass&&!c.passHash){c.passHash=hashPass(c.pass)}delete c.pass;if(!c.user&&c.phone)c.user=normalizePhone(c.phone);if(!c.phone&&c.user)c.phone=c.user;if(c.passHash===undefined&&c.pass===undefined){c.mustChangePassword=true}return c}
 export default function App(){
- const [products,setProducts]=useState([])
+ const [products,setProducts]=useState(()=>{ try{ return JSON.parse(localStorage.getItem('bj_products')||'[]') }catch(e){ return [] } })
  const [staff,setStaff]=useState([])
- const [categories,setCategories]=useState([])
+ const [categories,setCategories]=useState(()=>{ try{ const a=JSON.parse(localStorage.getItem('bj_cats')||'[]'); const b=JSON.parse(localStorage.getItem('bj_categories')||'[]'); const all=[...a,...b]; return all.map(x=>typeof x==='string'?x:(x&&x.name?x.name:String(x))).filter(Boolean) }catch(e){ return [] } })
  const [cart,setCart]=useState([]);const [mode,setMode]=useState('shop');const [who,setWho]=useState(null)
  const [audit,setAudit]=useState([]);const [sales,setSales]=useState([])
  const [actualCash,setActualCash]=useState('');const [search,setSearch]=useState('');const [scanMode,setScanMode]=useState(null);const [firstScan,setFirstScan]=useState('');const [extCode,setExtCode]=useState('')
@@ -84,7 +84,7 @@ export default function App(){
  const [newCat,setNewCat]=useState('');const [catFilter,setCatFilter]=useState('All');const [selVar,setSelVar]=useState({})
  const [loginForm,setLoginForm]=useState({user:'',pass:''});const [signupForm,setSignupForm]=useState({name:'',user:'',pass:''});const [showSignup,setShowSignup]=useState(false)
  const videoRef=useRef(null);const streamRef=useRef(null);const fileRef=useRef(null)
- useEffect(()=>{localStorage.setItem('bj_products',JSON.stringify(products))},[products]);useEffect(()=>{localStorage.setItem('bj_staff',JSON.stringify((staff||[]).map(s=>staffToSave(s))))},[staff]);useEffect(()=>{localStorage.setItem('bj_cats',JSON.stringify(categories))},[categories]);useEffect(()=>{localStorage.setItem('bj_audit',JSON.stringify(audit))},[audit]);useEffect(()=>{localStorage.setItem('bj_sales',JSON.stringify(sales))},[sales])
+ useEffect(()=>{(()=>{ try{ if(products.length>0) localStorage.setItem('bj_products',JSON.stringify(products)); }catch(e){} })()},[products]);useEffect(()=>{localStorage.setItem('bj_staff',JSON.stringify((staff||[]).map(s=>staffToSave(s))))},[staff]);useEffect(()=>{localStorage.setItem('bj_cats',JSON.stringify(categories))},[categories]);useEffect(()=>{localStorage.setItem('bj_audit',JSON.stringify(audit))},[audit]);useEffect(()=>{localStorage.setItem('bj_sales',JSON.stringify(sales))},[sales])
  const [adminTab,setAdminTab]=useState('dashboard'); const [sidebarOpen,setSidebarOpen]=useState(typeof window!=='undefined'?window.innerWidth>700:true);
   const saveProductsEverywhere = async (list) => { try{ localStorage.setItem('bj_products', JSON.stringify(list)); }catch(e){} try{ if(typeof saveToCloud==='function'){ await saveToCloud('products', list); } else if(window && window.saveProductsToCloud){ await window.saveProductsToCloud(list); } }catch(e){ alert('NOT SAVED TO CLOUD - Check internet, then tap SAVE again. Product is only on this phone for now.'); } };
   const saveCategoriesEverywhere = async (list) => { try{ localStorage.setItem('bj_categories', JSON.stringify(list)); }catch(e){} try{ if(typeof saveToCloud==='function'){ await saveToCloud('categories', list); } }catch(e){} };
@@ -105,18 +105,18 @@ export default function App(){
   useEffect(()=>{ if(!cloudLoaded) return; const iv=setInterval(async()=>{ try{ const p2=await loadFromFirestore('products'); if(p2!==null){ const clean=p2.filter(x=>x && x.id!==undefined && x.name!=='_init'); setProducts(prev=>{ const merged=[...prev]; clean.forEach(c=>{ if(!merged.find(m=>m.id===c.id)) merged.push(c); }); if(JSON.stringify(merged)===JSON.stringify(prev) && JSON.stringify(clean)===JSON.stringify(prev)) return prev; return merged; }); } }catch(e){} },10000); return ()=>clearInterval(iv); },[cloudLoaded]);
  useEffect(()=>{ (async()=>{
    const p = await loadFromFirestore('products')
-   if(p!==null) setProducts(p.filter(x=>x && x.id!==undefined && x.name!=='_init'))
+   if(p!==null && p.length>0) setProducts(p.filter(x=>x && x.id!==undefined && x.name!=='_init'))
    const st = await loadFromFirestore('staff')
    if(st!==null) setStaff(st.filter(x=>x && x.user!=='_init' && x.name!=='_init'))
    const ca = await loadFromFirestore('categories')
-   if(ca!==null) setCategories(ca.filter(x=>x && x!=='_init' && x.name!=='_init'))
+   if(ca!==null && ca.length>0) setCategories(ca.filter(x=>x && x!=='_init' && x.name!=='_init').map(x=>typeof x==='string'?x:x.name))
    const au = await loadFromFirestore('audit')
    if(au!==null) setAudit(au.filter(x=>x && x.msg!=='_init'))
    const sa = await loadFromFirestore('sales')
    if(sa!==null) setSales(sa.filter(x=>x && x.orderId!=='_init' && x.id!=='_init'))
    setCloudLoaded(true)
  })() },[])
- useEffect(()=>{ saveToFirestore('products', products, 'id') },[products, cloudLoaded])
+ useEffect(()=>{ if(products.length>0) saveToFirestore('products', products, 'id') },[products, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded) saveToFirestore('staff', (staff||[]).map(s=>staffToSave(s)), 'user') },[staff, cloudLoaded])
  useEffect(()=>{ if(categories.length) saveToFirestore('categories', categories.map((cat,i)=>({id:'cat-'+i, name:cat})), 'id') },[categories, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded && audit.length) saveToFirestore('audit', audit.map((a,i)=>({id:'audit-'+Date.now()+'-'+i, ...a})), 'id') },[audit, cloudLoaded])
