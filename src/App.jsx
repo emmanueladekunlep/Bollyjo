@@ -263,7 +263,7 @@ export default function App(){
  const [shopPage,setShopPage]=useState('home')
  const [showMenu,setShowMenu]=useState(false)
  const [showLimit,setShowLimit]=useState(50)
- const _q=((search||'')+' '+(typeof shopSearch!=='undefined'?shopSearch:'')).toLowerCase().trim(); const visible=products.filter(p=>getVariants(p).some(v=>!expiryInfo(v.expiry).hide)).filter(p=>!_q||p.name.toLowerCase().includes(_q)).filter(p=>catFilter==='All'||p.cat===catFilter)
+ const _q=((search||'')+' '+(typeof shopSearch!=='undefined'?shopSearch:'')).toLowerCase().trim(); const visible=products.filter(p=>!_q||String(p.name||'').toLowerCase().includes(_q)).filter(p=>catFilter==='All'||String(p.cat||'').trim().toLowerCase()===String(catFilter||'').trim().toLowerCase())
  const displayProducts=visible.slice(0,showLimit)
  useEffect(()=>{ const onBefore=(e)=>{ e.preventDefault(); setDeferredPrompt(e); }; const onOnline=()=>setIsOffline(false); const onOffline=()=>setIsOffline(true); window.addEventListener('beforeinstallprompt',onBefore); window.addEventListener('online',onOnline); window.addEventListener('offline',onOffline); return ()=>{ window.removeEventListener('beforeinstallprompt',onBefore); window.removeEventListener('online',onOnline); window.removeEventListener('offline',onOffline); }; },[]);
  useEffect(()=>{ if(!notifOn) return; if(!sales||!sales.length) return; if(sales.length<=seenSales) return; const latest=sales[0]; try{ if(Notification.permission==='granted'){ new Notification('NEW ORDER - BollyJo Jocky Bee', {body:(latest.customerName||latest.name||'Customer')+' - ₦'+Number(latest.total||latest.grandTotal||0).toLocaleString()+' - Order '+(latest.id||''), tag:'bj-new-order'}); } }catch(e){} beepNewOrder(); },[sales]);
