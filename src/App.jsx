@@ -5,8 +5,8 @@ const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'pwrdtar6'
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'bollyjo-products'
 async function convertToJpg(file){
   return new Promise((resolve)=>{
-    if(!file.type || file.type==='image/jpeg') return resolve(file);
-    const reader=new FileReader();
+    if(!file.type) return resolve(file);
+    const reader=new FileReader(); reader.onerror=()=>resolve(file);
     reader.onload=(e)=>{
       const img=new Image();
       img.onload=()=>{
@@ -15,7 +15,7 @@ async function convertToJpg(file){
         if(h>MAX){w=Math.round(w*MAX/h);h=MAX}
         const c=document.createElement('canvas');c.width=w;c.height=h;
         c.getContext('2d').drawImage(img,0,0,w,h);
-        c.toBlob((blob)=>{resolve(new File([blob], file.name.replace(/\.[^.]+$/,'')+'.jpg', {type:'image/jpeg'}))},'image/jpeg',0.85);
+        c.toBlob((blob)=>{if(!blob) return resolve(file); resolve(new File([blob], file.name.replace(/\.[^.]+$/,'')+'.jpg', {type:'image/jpeg'}))},'image/jpeg',0.82);
       };
       img.onerror=()=>resolve(file);
       img.src=e.target.result;
@@ -32,7 +32,7 @@ async function uploadToCloudinary(file){
   fd.append('file', jpgFile)
   fd.append('upload_preset', UPLOAD_PRESET)
   fd.append('folder', 'bollyjo-products')
-  const r = await fetch('https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/image/upload', { method: 'POST', body: fd })
+  let r; try{ r = await fetch('https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/image/upload', { method: 'POST', body: fd }); }catch(fe){ try{ r = await fetch('https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/image/upload', { method: 'POST', body: fd }); }catch(fe2){ throw new Error('Network blocked - api.cloudinary.com not reachable. Turn off VPN / ad-blocker, use WiFi, try again. Real: '+fe2.message); } }
   const j = await r.json().catch(()=>({}));
   if(!j.secure_url) throw new Error(j.error ? j.error.message : 'Cloudinary upload failed - check preset is Unsigned');
   return j.secure_url
