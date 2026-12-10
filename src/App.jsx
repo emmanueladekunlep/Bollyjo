@@ -54,7 +54,8 @@ async function loadFromFirestore(col){
 }
 const WA='2348032358894'
 const ADMIN_USER='__removed__'
-const OWNER_PHONE='08032358894'
+const OWNER_PHONE='08032358894';
+const DEVELOPER_USER='peace'
 const ADMIN_PASS='__removed__'
 function fmtDate(d){if(!d)return 'Not Set';const dt=new Date(d+'T00:00:00');return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
 function expiryInfo(d){
@@ -138,12 +139,6 @@ export default function App(){
  useEffect(()=>{ if(categories.length) saveToFirestore('categories', categories.map((cat,i)=>({id:'cat-'+i, name:cat})), 'id').catch(()=>{}) },[categories, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded && audit.length) saveToFirestore('audit', audit.map((a,i)=>({id:'audit-'+Date.now()+'-'+i, ...a})), 'id').catch(()=>{}) },[audit, cloudLoaded])
  useEffect(()=>{ if(cloudLoaded) saveToFirestore('sales', sales, 'id').catch(()=>{}) },[sales, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded && proofs.length) saveToFirestore('proofs', proofs, 'id').catch(()=>{}) },[proofs, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded && notifyList.length) saveToFirestore('notify', notifyList, 'id').catch(()=>{}) },[notifyList, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded && attendance.length) saveToFirestore('attendance', attendance, 'id').catch(()=>{}) },[attendance, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded && coupons.length) saveToFirestore('coupons', coupons, 'code').catch(()=>{}) },[coupons, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded && reviews.length) saveToFirestore('reviews', reviews, 'id').catch(()=>{}) },[reviews, cloudLoaded])
- useEffect(()=>{ if(cloudLoaded && deliveryAreas.length) saveToFirestore('delivery', deliveryAreas.map((a,i)=>({id:'area-'+i,name:a.name,fee:a.fee})), 'id').catch(()=>{}) },[deliveryAreas, cloudLoaded])
  const log=(msg)=>setAudit(a=>[{time:new Date().toLocaleString(),who:who?who.name:'Manager',msg},...a])
  const getVariants=p=>p.variants&&p.variants.length?p.variants:[{size:'Standard',barcode:p.barcode||'',price:p.price,cost:p.cost||0,stock:p.stock||0,expiry:p.expiry||''}]
  const findByBarcode=code=>{const n=normalizeBarcode(code);let found=null;products.forEach(p=>getVariants(p).forEach(v=>{if(normalizeBarcode(v.barcode)===n)found={p,v}}));return found}
@@ -211,7 +206,7 @@ export default function App(){
  const addNotify=()=>{ if(!notifyForm.name||!notifyForm.phone||!notifyForm.product) return alert('Enter Name + Phone + Product you want'); const n={id:Date.now(),name:notifyForm.name,phone:notifyForm.phone,product:notifyForm.product,time:new Date().toLocaleString(),done:false}; setNotifyList(l=>{ const next=[n,...l]; localStorage.setItem('bj_notify',JSON.stringify(next)); return next; }); log('NOTIFY ME - '+n.name+' - '+n.phone+' - Wants '+n.product); setNotifyForm({name:'',phone:'',product:''}); alert('Saved - Manager will call you when '+n.product+' is back in stock.'); }
  const doneNotify=(id)=>{ setNotifyList(l=>{ const next=l.map(x=>x.id===id?{...x,done:true}:x); localStorage.setItem('bj_notify',JSON.stringify(next)); return next; }); log('NOTIFY ME DONE - '+id); }
  const deleteNotify=(id)=>{ if(!confirm('Delete this Notify request?')) return; setNotifyList(l=>{ const next=l.filter(x=>x.id!==id); localStorage.setItem('bj_notify',JSON.stringify(next)); return next; }); log('NOTIFY ME DELETED - '+id); }
- const updateOrderStatus=(id,newStatus)=>{ setSales(s=>{ const next=s.map(x=>x.id===id?{...x,status:newStatus}:x); try{ localStorage.setItem('bj_sales',JSON.stringify(next)); }catch(e){} return next; }); log('ORDER STATUS - '+id+' -> '+newStatus+' - By '+(who?who.name:'Admin')); }
+ const updateOrderStatus=(id,newStatus)=>{ const next=(sales||[]).map(x=>x.id===id?{...x,status:newStatus}:x); setSales(next); try{ localStorage.setItem('bj_sales',JSON.stringify(next)); }catch(e){} saveToFirestore('sales', next, 'id').catch(()=>{}); log('ORDER STATUS - '+id+' -> '+newStatus+' - By '+(who?who.name:'Admin')); }
  const [trackInput,setTrackInput]=useState('')
  const [trackResult,setTrackResult]=useState(null)
  const trackOrder=()=>{ const q=trackInput.trim().toLowerCase(); if(!q) return alert('Enter Order ID (phone lookup disabled for privacy)'); const found=sales.filter(s=>String(s.id||'').toLowerCase()===q); if(found.length===0){ setTrackResult([]); return; } setTrackResult(found); }
@@ -287,6 +282,12 @@ export default function App(){
  const [shopPage,setShopPage]=useState('home')
  const [showMenu,setShowMenu]=useState(false)
  const [showLimit,setShowLimit]=useState(50)
+ useEffect(()=>{ if(cloudLoaded && proofs.length) saveToFirestore('proofs', proofs, 'id').catch(()=>{}) },[proofs, cloudLoaded])
+ useEffect(()=>{ if(cloudLoaded && notifyList.length) saveToFirestore('notify', notifyList, 'id').catch(()=>{}) },[notifyList, cloudLoaded])
+ useEffect(()=>{ if(cloudLoaded && attendance.length) saveToFirestore('attendance', attendance, 'id').catch(()=>{}) },[attendance, cloudLoaded])
+ useEffect(()=>{ if(cloudLoaded && coupons.length) saveToFirestore('coupons', coupons, 'code').catch(()=>{}) },[coupons, cloudLoaded])
+ useEffect(()=>{ if(cloudLoaded && reviews.length) saveToFirestore('reviews', reviews, 'id').catch(()=>{}) },[reviews, cloudLoaded])
+ useEffect(()=>{ if(cloudLoaded && deliveryAreas.length) saveToFirestore('delivery', deliveryAreas.map((a,i)=>({id:'area-'+i,name:a.name,fee:a.fee})), 'id').catch(()=>{}) },[deliveryAreas, cloudLoaded])
  const _q=((search||'')+' '+(typeof shopSearch!=='undefined'?shopSearch:'')).toLowerCase().trim(); const _match=(p)=>{ if(!p) return false; if(!_q) return true; if(String(p.name||'').toLowerCase().includes(_q)) return true; if(String(p.cat||p.category||'').toLowerCase().includes(_q)) return true; const vs=p.variants||[]; for(let k=0;k<vs.length;k++){ if(!vs[k]) continue; if(String(vs[k].barcode||'').toLowerCase().includes(_q)) return true; } return false; }; const visible=(products||[]).filter(x=>x&&x.name!=='_init').filter(_match).filter(p=>catFilter==='All'||String(p.cat||'').trim().toLowerCase()===String(catFilter||'').trim().toLowerCase())
  const displayProducts=visible.slice(0,showLimit)
  useEffect(()=>{ const onBefore=(e)=>{ e.preventDefault(); setDeferredPrompt(e); }; const onOnline=()=>setIsOffline(false); const onOffline=()=>setIsOffline(true); window.addEventListener('beforeinstallprompt',onBefore); window.addEventListener('online',onOnline); window.addEventListener('offline',onOffline); return ()=>{ window.removeEventListener('beforeinstallprompt',onBefore); window.removeEventListener('online',onOnline); window.removeEventListener('offline',onOffline); }; },[]);
